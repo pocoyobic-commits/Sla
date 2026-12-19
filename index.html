@@ -22,6 +22,7 @@ section.on{display:flex}
 .m{max-width:88%;padding:9px 12px;border:1px solid var(--dim);background:var(--glass);white-space:pre-wrap;word-wrap:break-word;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .m.u{align-self:flex-end;border-color:var(--red)}.m.e{border-color:#ff7a00;color:#ffc79a}
 .bar{display:flex;gap:6px;padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+select{background:rgba(0,0,0,.5);border:1px solid var(--dim);color:var(--tx);padding:10px;font:inherit;border-radius:2px}
 input,textarea{flex:1;min-width:0;background:rgba(0,0,0,.5);border:1px solid var(--dim);color:var(--tx);padding:10px;font:inherit;border-radius:2px}
 input:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 10px rgba(255,42,61,.4)}
 .bar button,.btn{background:var(--red);color:#000;border:0;padding:0 14px;font:inherit;font-weight:700;border-radius:2px;min-height:42px}
@@ -46,7 +47,9 @@ iframe{flex:1;border:1px solid var(--dim);background:#fff;width:100%}
 <div class="note">Muitos sites (Google, Instagram, YouTube) bloqueiam abrir aqui dentro. Isso é regra deles. O navegador completo vem na próxima etapa.</div>
 <iframe id="fr" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe></section>
 
-<section id="art"><div class="log"><div class="m e">CREATY (imagens e vídeos) ainda não foi conectado. É a próxima etapa. Nenhuma imagem falsa será mostrada.</div></div></section>
+<section id="art"><div class="log" id="alog"><div class="m">Descreva uma imagem ou um vídeo de 5 segundos. O vídeo pode levar alguns minutos e gasta créditos da Magic Hour.</div></div>
+<div class="bar" style="padding-bottom:0"><select id="akind"><option value="image">Imagem</option><option value="video">Vídeo</option></select><select id="aratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+<div class="bar"><input id="ain" placeholder="O que o CREATY deve criar?"><button id="asend">Criar</button></div></section>
 </main>
 <script>
 const $=s=>document.querySelector(s);
@@ -81,4 +84,20 @@ async function code(){const t=$('#qin').value.trim();if(!t)return;$('#qin').valu
 $('#qsend').onclick=code;$('#qin').onkeydown=e=>{if(e.key==='Enter')code()};
 function go(){let u=$('#url').value.trim();if(!u)return;if(!/^https?:\/\//.test(u))u='https://'+u;$('#fr').src=u}
 $('#go').onclick=go;$('#url').onkeydown=e=>{if(e.key==='Enter')go()};
+
+async function creaty(){const t=$('#ain').value.trim();if(!t)return;const kind=$('#akind').value,ar=$('#aratio').value;$('#ain').value='';
+ add($('#alog'),t,'u');const w=add($('#alog'),'enviando para a Magic Hour','dots');
+ try{const c=await post('/api/create',{kind,prompt:t,aspect_ratio:ar});
+  for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,5000));
+   const r=await fetch('/api/create/'+kind+'/'+c.id);const d=await r.json();
+   if(!r.ok)throw new Error(d.error||'Erro '+r.status);
+   if(d.status==='complete'&&d.downloads[0]){w.className='m';w.textContent='Pronto:';
+    const u=d.downloads[0].url;const el=document.createElement(kind==='image'?'img':'video');el.src=u;el.style.maxWidth='100%';el.style.marginTop='8px';
+    if(kind==='video'){el.controls=true;el.playsInline=true}w.appendChild(document.createElement('br'));w.appendChild(el);
+    const a=document.createElement('a');a.href=u;a.target='_blank';a.textContent='Abrir / baixar';a.style.display='block';a.style.color='#ff2a3d';w.appendChild(a);return}
+   if(d.status==='error'||d.status==='canceled'){throw new Error('A Magic Hour não conseguiu criar ('+d.status+'). '+(d.error&&d.error.message||''))}
+   w.textContent='criando ('+(d.status||'aguardando')+')...'}
+  throw new Error('Demorou demais. Tente de novo.')}
+ catch(e){w.className='m e';w.textContent=e.message}}
+$('#asend').onclick=creaty;$('#ain').onkeydown=e=>{if(e.key==='Enter')creaty()};
 </script></body></html>
