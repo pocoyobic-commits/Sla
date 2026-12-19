@@ -1,0 +1,84 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ULTRON</title>
+<style>
+:root{--bg:#050204;--red:#ff2a3d;--dim:#7a0f1c;--glass:rgba(255,42,61,.07);--tx:#ffd9dd}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#2a0509 0,var(--bg) 60%);color:var(--tx);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,42,61,.04) 0 1px,transparent 1px 4px)}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--dim)}
+.core{width:34px;height:34px;border-radius:50%;border:2px solid var(--red);box-shadow:0 0 14px var(--red),inset 0 0 10px var(--red);position:relative;animation:spin 6s linear infinite;border-top-color:transparent}
+.core::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:20px;letter-spacing:.35em;color:var(--red);text-shadow:0 0 10px var(--red)}
+#st{margin-left:auto;font-size:12px;text-align:right;opacity:.85}
+nav{display:flex;gap:6px;padding:8px 10px}
+nav button{flex:1;background:var(--glass);border:1px solid var(--dim);color:var(--tx);padding:9px 4px;border-radius:2px;font:inherit;font-size:13px}
+nav button.on{border-color:var(--red);box-shadow:0 0 12px rgba(255,42,61,.5);color:#fff}
+main{flex:1;min-height:0;position:relative}
+section{display:none;position:absolute;inset:0;flex-direction:column;padding:8px 10px}
+section.on{display:flex}
+.log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.m{max-width:88%;padding:9px 12px;border:1px solid var(--dim);background:var(--glass);white-space:pre-wrap;word-wrap:break-word;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.m.u{align-self:flex-end;border-color:var(--red)}.m.e{border-color:#ff7a00;color:#ffc79a}
+.bar{display:flex;gap:6px;padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+input,textarea{flex:1;min-width:0;background:rgba(0,0,0,.5);border:1px solid var(--dim);color:var(--tx);padding:10px;font:inherit;border-radius:2px}
+input:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 10px rgba(255,42,61,.4)}
+.bar button,.btn{background:var(--red);color:#000;border:0;padding:0 14px;font:inherit;font-weight:700;border-radius:2px;min-height:42px}
+.bar button.g{background:transparent;color:var(--red);border:1px solid var(--red)}
+.bar button.rec{animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 16px var(--red)}}
+iframe{flex:1;border:1px solid var(--dim);background:#fff;width:100%}
+.note{font-size:12px;opacity:.75;padding:4px 0}
+.dots::after{content:"...";animation:b 1s steps(4) infinite}@keyframes b{0%{content:""}33%{content:"."}66%{content:".."}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div class="core"></div><h1>ULTRON</h1><div id="st">conectando...</div></header>
+<nav><button data-t="chat" class="on">ULTRON</button><button data-t="code">QUIRTY</button><button data-t="web">NAVEGADOR</button><button data-t="art">CREATY</button></nav>
+<main>
+<section id="chat" class="on"><div class="log" id="clog"></div>
+<div class="bar"><button class="g" id="mic" title="Falar">🎤</button><input id="cin" placeholder="Fale com o ULTRON" autocomplete="off"><button id="csend">Enviar</button></div></section>
+
+<section id="code"><div class="log" id="qlog"><div class="m">Peça um site, jogo ou app. Ex: "crie um jogo da cobrinha". O resultado abre em uma prévia aqui mesmo.</div></div>
+<iframe id="prev" sandbox="allow-scripts" style="display:none;flex:1.2"></iframe>
+<div class="bar"><input id="qin" placeholder="O que o QUIRTY deve criar?"><button id="qsend">Criar</button></div></section>
+
+<section id="web"><div class="bar" style="padding-top:0"><input id="url" placeholder="Digite um endereço (ex: wikipedia.org)" inputmode="url"><button id="go">Ir</button></div>
+<div class="note">Muitos sites (Google, Instagram, YouTube) bloqueiam abrir aqui dentro. Isso é regra deles. O navegador completo vem na próxima etapa.</div>
+<iframe id="fr" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe></section>
+
+<section id="art"><div class="log"><div class="m e">CREATY (imagens e vídeos) ainda não foi conectado. É a próxima etapa. Nenhuma imagem falsa será mostrada.</div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
+fetch('/api/status').then(r=>r.json()).then(s=>{
+ $('#st').innerHTML='ULTRON '+(s.ultron_groq?'●':'○')+'<br>QUIRTY '+(s.quirty_gemini?'●':'○')+' CREATY '+(s.creaty_magichour?'●':'○')})
+ .catch(()=>$('#st').textContent='servidor offline');
+function add(log,t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.appendChild(d);log.scrollTop=1e9;return d}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+ const d=await r.json().catch(()=>({error:'Resposta inválida do servidor'}));if(!r.ok)throw new Error(d.error||'Erro '+r.status);return d}
+const hist=[];let speak=false;
+async function send(){const t=$('#cin').value.trim();if(!t)return;$('#cin').value='';
+ add($('#clog'),t,'u');hist.push({role:'user',content:t});
+ const w=add($('#clog'),'processando','dots');
+ try{const d=await post('/api/chat',{messages:hist});w.className='m';w.textContent=d.reply;hist.push({role:'assistant',content:d.reply});
+  if(speak){const u=new SpeechSynthesisUtterance(d.reply);u.lang='pt-BR';speechSynthesis.speak(u)}}
+ catch(e){w.className='m e';w.textContent=e.message}}
+$('#csend').onclick=send;$('#cin').onkeydown=e=>{if(e.key==='Enter')send()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{if(!SR){add($('#clog'),'Este navegador não tem reconhecimento de voz. Use o Chrome.','e');return}
+ const r=new SR();r.lang='pt-BR';speak=true;$('#mic').classList.add('rec');
+ r.onresult=e=>{$('#cin').value=e.results[0][0].transcript;send()};
+ r.onerror=e=>add($('#clog'),'Microfone: '+e.error,'e');r.onend=()=>$('#mic').classList.remove('rec');r.start()};
+async function code(){const t=$('#qin').value.trim();if(!t)return;$('#qin').value='';
+ add($('#qlog'),t,'u');const w=add($('#qlog'),'programando','dots');
+ try{const d=await post('/api/code',{prompt:t});w.className='m';
+  const m=d.reply.match(/```html\n([\s\S]*?)```/);w.textContent=d.reply.replace(/```html[\s\S]*?```/,'[código gerado, veja a prévia abaixo]');
+  if(m){const f=$('#prev');f.style.display='block';f.srcdoc=m[1]}}
+ catch(e){w.className='m e';w.textContent=e.message}}
+$('#qsend').onclick=code;$('#qin').onkeydown=e=>{if(e.key==='Enter')code()};
+function go(){let u=$('#url').value.trim();if(!u)return;if(!/^https?:\/\//.test(u))u='https://'+u;$('#fr').src=u}
+$('#go').onclick=go;$('#url').onkeydown=e=>{if(e.key==='Enter')go()};
+</script></body></html>
